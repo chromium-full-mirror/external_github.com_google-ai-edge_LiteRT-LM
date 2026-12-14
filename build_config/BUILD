@@ -456,6 +456,35 @@ selects.config_setting_group(
     visibility = ["//visibility:public"],
 )
 
+# Links the NVIDIA speculative decoding backend into litert_lm_advanced_main.
+# Linux and Windows only; no other platform ever links it.
+bool_flag(
+    name = "enable_nvidia_speculative_backend",
+    build_setting_default = True,
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "nvidia_speculative_enabled_linux",
+    constraint_values = ["@platforms//os:linux"],
+    flag_values = {":enable_nvidia_speculative_backend": "true"},
+)
+
+config_setting(
+    name = "nvidia_speculative_enabled_windows",
+    constraint_values = ["@platforms//os:windows"],
+    flag_values = {":enable_nvidia_speculative_backend": "true"},
+)
+
+selects.config_setting_group(
+    name = "enable_nvidia_speculative",
+    match_any = [
+        ":nvidia_speculative_enabled_linux",
+        ":nvidia_speculative_enabled_windows",
+    ],
+    visibility = ["//visibility:public"],
+)
+
 # ------------------------------------------------------------------------------
 # 4. Modalities
 # ------------------------------------------------------------------------------
